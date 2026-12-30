@@ -1,0 +1,222 @@
+<!doctype html>
+<meta charset="utf-8">
+<iframe width="320" height="740"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const pages = ['inicio','login','painel','relatorio'];
+const problems = [];
+let page = 0;
+frame.onload = () => {
+    const doc = frame.contentDocument;
+    const root = doc.documentElement;
+    const get = key => doc.querySelector('[data-font="'+key+'"]');
+    function check(condition,label) {
+        if (!condition) problems.push(pages[page]+' '+label);
+    }
+    if (pages[page]==='painel') {
+        const method=doc.querySelector('[name=aviso_transporte]');
+        const smtp=doc.querySelector('#opcoes-smtp');
+        check(smtp.hidden && smtp.disabled,'PHP sem SMTP');
+        method.value='smtp';
+        method.dispatchEvent(new Event('change'));
+        check(!smtp.hidden && !smtp.disabled && smtp.querySelector('option[value="587"]'),'SMTP aberto');
+        method.value='local';
+        method.dispatchEvent(new Event('change'));
+        check(smtp.hidden && smtp.disabled,'retorno ao PHP');
+    }
+    check(!doc.querySelector('.letters').hidden,'grupo oculto');
+    const toggle=doc.querySelector('.access-toggle');
+    const menu=doc.querySelector('#access-panel');
+    const contrast=doc.querySelector('.contrast-switch');
+    const style=el=>frame.contentWindow.getComputedStyle(el);
+    check(doc.querySelector('.version').textContent==='Sistema de Gestão de Torneios · Versão 1.0.17','versao');
+    check(style(doc.querySelector('.version')).display==='block','linha separada');
+    check(menu.hidden && !doc.querySelector('header .letters'),'menu recolhido');
+    check(contrast.getAttribute('aria-pressed')===String(page>0),'persistencia do contraste');
+    toggle.click();
+    if (!page) contrast.click();
+    check(style(doc.body).backgroundColor==='rgb(0, 0, 0)','alto contraste');
+    check(!menu.hidden && toggle.getAttribute('aria-expanded')==='true','abrir');
+    check(get('reset').textContent===(page?'150%':'100%'),'persistencia');
+    for (const w of [320,390,768,1366]) {
+        frame.width=w;
+        get('reset').click();
+        for(const size of [100,125,150,175,200]) {
+            if(size>100) get('up').click();
+            check(get('reset').textContent===size+'%','controle');
+            check(parseFloat(frame.contentWindow.getComputedStyle(root).fontSize)===16*size/100,'escala');
+            const box=menu.getBoundingClientRect();
+            check(box.left>=0 && box.top>=0 && menu.scrollWidth<=menu.clientWidth+1,'menu '+size+' '+w);
+            check(root.scrollWidth<=root.clientWidth+1,w+' '+size+' largura '+root.scrollWidth);
+        }
+        get('up').click();
+        check(get('reset').textContent==='200%','maximo');
+        get('down').click();
+        get('down').click();
+    }
+    doc.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+    check(menu.hidden && doc.activeElement===toggle,'teclado');
+    toggle.click();
+    contrast.click();
+    check(!root.classList.contains('high-contrast'),'desligar');
+    contrast.click();
+    doc.body.click();
+    check(menu.hidden,'fechar por fora');
+    check(style(doc.querySelector('.letters')).position==='fixed','botao fixo');
+    toggle.click();
+    contrast.click();
+    check(style(toggle).backgroundColor==='rgb(255, 207, 67)','dourado');
+    for(const width of [320,390,768,1366]) {
+        frame.width=width;
+        get('reset').click();
+        for(let i=0;i<4;i++) get('up').click();
+        check(menu.scrollWidth<=menu.clientWidth+1 && root.scrollWidth<=root.clientWidth+1,'modo normal '+width);
+        get('down').click();
+        get('down').click();
+    }
+    contrast.click();
+    toggle.click();
+    const win=frame.contentWindow;
+    const mic=doc.querySelector('#listen');
+    const read=doc.querySelector('#read-aloud');
+    function say(text) {
+        if(menu.hidden) toggle.click();
+        mic.click();
+        check(mic.getAttribute('aria-pressed')==='true' && win.sessionTest.lang==='pt-BR','escuta');
+        win.sessionTest.onresult({results:[[{transcript:text}]]});
+        check(win.sessionTest.stopped && mic.getAttribute('aria-pressed')==='false','encerrar');
+    }
+    if(page===1) check(mic.disabled,'sem reconhecimento');
+    else {
+        say('Aumentar a letra');
+        check(get('reset').textContent==='175%','letra voz');
+        say('Diminuir a letra');
+        say('Desativar alto contraste');
+        check(!root.classList.contains('high-contrast'),'desativar');
+        say('Ativar alto contraste');
+        mic.click();
+        win.sessionTest.onerror({error:'not-allowed'});
+        check(doc.querySelector('#voice-feedback').textContent.includes('Permita'),'permissao');
+        mic.click();
+        toggle.click();
+        win.sessionTest.onresult({results:[[{transcript:'aumentar a letra'}]]});
+        check(get('reset').textContent==='150%' && win.sessionTest.stopped,'cancelar');
+    }
+    if(menu.hidden) toggle.click();
+    read.click();
+    check(win.spoken.length>0,'leitura');
+    read.click();
+    check(!win.lastPart,'parar');
+    if(page===0) {
+        check(doc.querySelectorAll('.digitos b').length===8,'dois contadores');
+        check(doc.querySelector('.calendario').href.includes('?calendario=1'),'calendário');
+        const inicio=doc.querySelector('[data-contador=inicio]');
+        const prazo=doc.querySelector('[data-contador=prazo]');
+        const stamp=Math.floor(Number(doc.querySelector('script[data-hora]').dataset.agora)/1000);
+        inicio.dataset.dia=String(stamp-60);
+        for(const [hours,color] of [[200,'verde'],[72,'amarelo'],[2,'vermelho']]) {
+            prazo.dataset.alvo=String(stamp+hours*3600);
+            win.tickTorneio();
+            check(prazo.dataset.nivel===color,'cor '+color);
+        }
+        check(inicio.querySelector('.chamada').textContent==='É hoje!','dia do torneio');
+        inicio.dataset.alvo='1';
+        win.tickTorneio();
+        check(inicio.querySelector('.digitos').hidden && inicio.querySelector('.chamada').textContent==='Torneio em andamento','hora do torneio');
+        say('Ler o regulamento');
+        while(win.lastPart && win.spoken.length<100) win.lastPart.onend();
+        check(win.spoken.join(' ').includes('Vitória vale'),'regulamento');
+        say('Mostrar inscritos');
+        check(doc.activeElement.id==='participantes','inscritos');
+        say('Mostrar classificação');
+        check(doc.querySelector('#voice-feedback').textContent.includes('disponível'),'sem dados');
+        const fixtures=doc.createElement('section');
+        fixtures.innerHTML='<article data-proximo="20"></article><article data-proximo="10"></article><h3 id="classificacao">Classificação</h3>';
+        doc.body.append(fixtures);
+        say('Mostrar próximos jogos');
+        check(doc.activeElement.dataset.proximo==='10','proximo jogo');
+        say('Mostrar classificação');
+        check(doc.activeElement.id==='classificacao','classificacao');
+    }
+    if(page===2) {
+        check(doc.querySelector('.bell b').textContent==='1','contador');
+        check(doc.querySelectorAll('.counts a').length===5,'indicadores');
+        const notify=doc.querySelector('#avisos-email');
+        notify.open=true;
+        doc.querySelector('#config-contagem').open=true;
+        for (const w of [320,390,768,1366]) {
+            frame.width=w;
+            check(root.scrollWidth<=root.clientWidth+1,'avisos '+w);
+        }
+        notify.open=false;
+        const input=doc.querySelector('#assistente input[name=pedido]');
+        read.click();
+        while(win.lastPart && win.spoken.length<100) win.lastPart.onend();
+        check(!win.spoken.join(' ').includes('11999998888') && !win.spoken.join(' ').includes('Nome Teste'),'leitura sem contato');
+        say('Mostrar inscrições pendentes');
+        check(doc.activeElement.id==='lista-pendente','pendentes');
+        say('Registrar resultado do jogo cinco, três a dois.');
+        check(!doc.querySelector('#voice-review').hidden,'aviso local');
+        check(input.value==='resultado jogo 5 3 x 2' && input.form.elements.modo.value==='local','placar');
+        input.value='';
+        say('Cadastrar jogador');
+        check(input.value==='cadastrar jogador','cadastro');
+        input.value='';
+        say('Mostrar jogadores classificados');
+        check(input.value==='classificados','classificados');
+        const box=doc.createElement('div');
+        box.dataset.timer='1-1-2';
+        box.innerHTML='<output>10:00</output><button class="toggle">Iniciar</button>';
+        doc.body.append(box);
+        let started=0;
+        box.querySelector('button').onclick=()=>started++;
+        say('Iniciar cronômetro do campo dois');
+        check(started===0,'recusa');
+        win.confirm=()=>true;
+        say('Iniciar cronômetro do campo dois');
+        check(started===1,'confirmacao');
+    }
+    if (++page<pages.length) frame.src=pages[page]+'.html';
+    else {
+        frame.onload=()=>{
+            const d=frame.contentDocument;
+            const form=d.getElementById('confirmar-restauro');
+            const btn=d.getElementById('restaurar');
+            function type(el,value) {
+                el.value=value;
+                el.dispatchEvent(new Event('input',{bubbles:true}));
+            }
+            check(btn.disabled,'bloqueio inicial');
+            type(form.elements.senha_backup,'valor de teste');
+            type(form.elements.frase,'confirmo a restauração');
+            check(btn.disabled,'frase inexata');
+            type(form.elements.frase,'CONFIRMO A RESTAURAÇÃO');
+            check(!btn.disabled,'frase correta');
+            type(form.elements.frase,'');
+            check(btn.disabled,'limpar frase');
+            frame.onload=()=>{
+                const b=frame.contentDocument;
+                check(b.querySelector('#entrar').disabled && b.querySelector('#espera').textContent.includes('05:00'),'contador');
+                check(!!b.querySelector('a[href*="recuperar"]'),'recuperacao no bloqueio');
+                const eye=b.querySelector('.reveal');
+                eye.click();
+                check(b.querySelector('[name=password]').type==='text','mostrar');
+                eye.click();
+                check(b.querySelector('[name=password]').type==='password','ocultar');
+                frame.onload=()=>{
+                    const r=frame.contentDocument;
+                    type(r.querySelector('[name=nova]'),'aaaaaaaaaaaaaaaaaaaaaaaa');
+                    check(r.querySelector('meter').value===1,'indicador repeticao');
+                    type(r.querySelector('[name=nova]'),'Texto apenas para teste 92!');
+                    check(r.querySelector('meter').value===4,'indicador visual');
+                    document.body.textContent=problems.length?problems.join(' / '):'LETRAS_OK';
+                };
+                frame.src='recuperar.html';
+            };
+            frame.src='bloqueado.html';
+        };
+        frame.src='revisao.html';
+    }
+};
+frame.src=pages[0]+'.html';
+</script>

@@ -1,0 +1,108 @@
+<?php
+// Fluxo HTTP e testes de domínio no banco descartável do servidor.
+$home = request('/',200);
+$base = ['evento'=>'1','acao'=>'inscrever','nome'=>'Nome Privado','apelido'=>'Canhoto',
+    'cidade'=>'Cidade Privada','whatsapp'=>'+55 (11) 99999-1111'];
+request('/',403,$base);
+$invalid=request('/',422,['csrf'=>token($home),'apelido'=>'<b>Teste</b>']+$base);
+check(!str_contains($invalid,'<b>Teste</b>') && str_contains($invalid,'&lt;b&gt;'),'entrada inválida escapada');
+request('/',422,['csrf'=>token($home),'acao'=>'destacar']+$base);
+request('/',422,['csrf'=>token($home),'whatsapp'=>'123']+$base);
+request('/',303,['csrf'=>token($home)]+$base);
+$reenvio=request('/',422,['csrf'=>token($home),'nome'=>'NÓME  privado','apelido'=>'Outro','whatsapp'=>'11999991111']+$base);
+check(str_contains($reenvio,'Pode já existir') && !str_contains($reenvio,'Canhoto'),'reenvio normalizado sem divulgar o cadastro anterior');
+request('/',303,['csrf'=>token($home),'nome'=>'Filho Privado','whatsapp'=>'11999991111','apelido'=>'Reserva']+$base);
+$panel = request('/admin',200);
+check(str_contains($panel,'Em revisão (1)') && str_contains($panel,'Nome Privado'),'revisão de contato');
+$adminForm = ['csrf'=>token($panel),'evento'=>'1'];
+require __DIR__.'/avisos.php';
+require __DIR__.'/contagem.php';
+request('/admin',303,$adminForm+['acao'=>'confirmar','registro'=>'1']);
+$public = request('/',200);
+check(str_contains($public,'Canhoto') && !str_contains($public,'Nome Privado') && !str_contains($public,'11999991111')
+    && !str_contains($public,'Cidade Privada') && !str_contains($public,'Reserva'),'privacidade pública');
+$edit=['acao'=>'editar_inscricao','registro'=>'1','apelido'=>'Esquerda']+$adminForm+$base;
+request('/index.php?acao=admin',403,['csrf'=>'x']+$edit);
+request('/',422,$edit);
+request('/admin',422,['apelido'=>'<b>teste</b>']+$edit);
+request('/admin',422,['registro'=>'1abc']+$edit);
+request('/index.php?acao=admin',303,$edit);
+check(str_contains(request('/',200),'Esquerda'),'editar apelido com contato já compartilhado');
+request('/admin',303,['apelido'=>'Canhoto']+$edit);
+request('/admin',422,$adminForm+['acao'=>'liberar','registro'=>'2']);
+$revisar=request('/admin',200);
+check(str_contains($revisar,'Verificar duplicidades (1)') && preg_match('/name="comparacao" value="([a-f0-9]+)"/',$revisar,$hash),'comparação no painel');
+$decisao=['acao'=>'distintos','registro'=>'1','outro'=>'2','comparacao'=>$hash[1]]+$adminForm;
+request('/',422,$decisao);
+request('/admin',403,['csrf'=>'']+$decisao);
+request('/admin',303,$decisao);
+request('/admin',422,$decisao);
+check(str_contains(request('/admin',200),'Verificar duplicidades (0)'),'decisão persistida');
+$request = ['nome'=>'Segunda Copa','limite'=>'16','prazo'=>'2099-12-31T23:59'];
+request('/admin',303,$adminForm+['acao'=>'criar']+$request);
+request('/admin',422,['evento'=>'2']+$edit);
+request('/admin',422,['evento'=>'2','acao'=>'cancelar','registro'=>'1']+$adminForm);
+request('/admin',303,['evento'=>'2','csrf'=>token($panel)]+$base);
+request('/admin',303,['evento'=>'2','acao'=>'destacar']+$adminForm);
+request('/',422,['csrf'=>token($home)]+$base);
+check(str_contains(request('/',200),'Segunda Copa') && !str_contains(request('/',200),'data-contador="inicio"'),'troca pública e contagem isolada');
+request('/?calendario=1',404);
+$storage = new Database();
+$svc = new Inscricoes($storage->pdo);
+function rejected(callable $action, string $name): void {
+    try { $action(); } catch (DomainException $e) { check(true,$name); return; }
+    throw new RuntimeException($name);
+}
+check(count($svc->listas($svc->evento(2))['pendente']) === 1,'mesmo contato em outra competição');
+for ($i=3;$i<=22;$i++) {
+    $svc->executar(1,'inscrever',['whatsapp'=>sprintf('119123456%02d',$i),'apelido'=>'Atleta '.$i]+$base,1);
+}
+$queue = $svc->listas($svc->evento(1));
+$waitId=array_key_first($queue['espera']);
+request('/admin',303,['registro'=>$waitId,'apelido'=>'Reserva corrigida','whatsapp'=>'11900000001']+$edit);
+check(array_keys($queue['espera'])===array_keys($svc->listas($svc->evento(1))['espera']),'editar preserva ordem na espera');
+request('/admin',303,['registro'=>$waitId,'apelido'=>$queue['espera'][$waitId]['apelido'],'whatsapp'=>'11912345617']+$edit);
+check(count($queue['pendente'])===15 && count($queue['espera'])===6,'limite 16');
+foreach (array_keys($queue['pendente']) as $id) $svc->executar(1,'confirmar',['registro'=>$id],1);
+request('/admin',303,['acao'=>'destacar']+$adminForm);
+$public = request('/',200);
+check(str_contains($public,'Lista de espera (6)') && str_contains($public,'Atleta 17') && !str_contains($public,'Nome Privado'),'fila pública só com apelidos');
+request('/admin',303,['evento'=>'2','acao'=>'destacar']+$adminForm);
+require __DIR__.'/sorteio.php';
+$first = array_key_first($queue['espera']);
+rejected(fn()=>$svc->executar(1,'confirmar',['registro'=>$first],1),'sem excesso de confirmações');
+$svc->executar(1,'cancelar',['registro'=>2],1);
+check(!$draw->grupos('publicado'),'cancelamento arquiva grupos');
+check(array_key_first($svc->listas($svc->evento(1))['pendente'])===$first,'ordem da fila');
+$svc->executar(1,'salvar',['limite'=>'20','nome'=>'Copa Inicial']+$request,1);
+$queue = $svc->listas($svc->evento(1));
+check(count($queue['pendente'])===5 && count($queue['espera'])===1,'ampliação sem confirmação automática');
+foreach (array_keys($queue['pendente']) as $id) $svc->executar(1,'confirmar',['registro'=>$id],1);
+$draw->executar('sortear',1);
+check(count($draw->grupos('previa')[1])===5,'cinco por grupo');
+require __DIR__.'/jogos.php';
+$jsvcCheck=new Jogos($storage->pdo,1);
+$saved=$jsvcCheck->dados($versao);
+$groupsBefore=$draw->grupos('publicado');
+$changes=['nome'=>'Nome Corrigido','cidade'=>'Outra Cidade','whatsapp'=>'11988887777','apelido'=>'Canhoto Novo']+$edit;
+request('/admin',422,['nome'=>'Nome Privado','whatsapp'=>'11912345604']+$changes);
+request('/index.php?acao=admin',303,$changes);
+$edited=$svc->listas($svc->evento(1),true)['confirmada'][1];
+check($edited['nome']==='Nome Corrigido' && $edited['cidade']==='Outra Cidade' && $edited['whatsapp']==='11988887777','dados privados corrigidos');
+$site=request('/',200);
+check(str_contains($site,'Canhoto Novo') && !str_contains($site,'Nome Corrigido') && !str_contains($site,'11988887777') && !str_contains($site,'Outra Cidade'),'privacidade após edição');
+$history=request('/admin?evento=1&relatorio=historico',200);
+check(str_contains($history,'Edição de inscrição (nome, apelido, WhatsApp, cidade)') && !str_contains($history,'11988887777'),'auditoria sem dados privados');
+check(str_contains(request('/admin?evento=1&relatorio=classificacao',200),'Canhoto Novo'),'apelido na classificação');
+foreach ($groupsBefore as &$players) foreach ($players as &$player) if ($player['inscricao_id']===1) $player['apelido']='Canhoto Novo';
+unset($players,$player);
+check($draw->grupos('publicado')===$groupsBefore && $saved===$jsvcCheck->dados($versao),'grupos e placares preservados');
+unset($draw,$jsvcCheck);
+check(count($svc->listas($svc->evento(1))['confirmada'])===20,'20 confirmados');
+rejected(fn()=>$svc->executar(1,'salvar',['nome'=>'Copa Inicial']+$request,1),'redução incompatível');
+$svc->executar(2,'salvar',['prazo'=>'2020-01-01T23:59']+$request,1);
+rejected(fn()=>$svc->executar(2,'inscrever',$base,null),'prazo encerrado');
+rejected(fn()=>$svc->executar(2,'confirmar',['registro'=>3],1),'confirmação fora do prazo');
+request('/admin',303,['evento'=>'2','registro'=>'3','apelido'=>'Após prazo']+$edit);
+check($svc->listas($svc->evento(2))['pendente'][3]['apelido']==='Após prazo','editar após o prazo');
+unset($svc,$storage);

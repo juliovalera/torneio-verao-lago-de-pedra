@@ -1,0 +1,6 @@
+Options -Indexes -MultiViews
+RewriteEngine On
+RewriteRule ^index\.php$ - [END]
+RewriteRule ^(?:app|config|database|bin|public|logo|tests|docs|storage|backups|private|deploy)(?:/|$) - [F,NC]
+RewriteRule (^|/)\.|\.(?:sqlite[0-9]*|db|ini|sql|md|log|bak|zip)(?:$|/) - [F,NC]
+RewriteRule ^ index.php [END]

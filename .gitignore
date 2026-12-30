@@ -1,0 +1,24 @@
+*.sqlite*
+*.db
+*.zip
+*.log
+.env*
+/config/local.php
+/storage/
+/backups/
+/private/
+
+# Arquivos privados, operacionais e de trabalho
+/git-empty-local/
+/Roteiro-Sorteio-*.pdf
+/AGENTS.md
+/logo/escudo.png
+__pycache__/
+*.pyc
+*.pem
+*.key
+*.pfx
+avisos-*.json
+recuperacao-*.txt
+codigo-instalacao.txt
+error_log

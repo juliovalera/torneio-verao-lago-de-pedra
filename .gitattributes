@@ -1,0 +1,5 @@
+# Preserva os bytes do pacote e das cópias históricas, inclusive no Windows.
+* -text
+*.png binary
+*.md text eol=lf
+CHANGELOG.md -text
