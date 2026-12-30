@@ -42,6 +42,15 @@ Organização</a>
 <main id="conteudo">
 <?php require __DIR__ . match ($route) { '/' => '/home.php', '/admin' => '/painel.php', default => '/admin.php' }; ?>
 </main>
-<footer><div class="wrap"><span><?= escape($event['nome'] ?? TITLE) ?> <small class="version">Sistema de Gestão de Torneios · Versão <?= APP_VERSION ?></small></span><a href="#conteudo">Voltar ao topo ↑</a></div></footer>
+<footer>
+<div class="wrap">
+<span><?= escape($event['nome'] ?? TITLE) ?>
+<small class="version">Sistema de Gestão de Torneios · Versão <?= APP_VERSION ?></small></span>
+<a class="fonte-publica" href="<?= REPOSITORIO_PUBLICO ?>" target="_blank" rel="noopener noreferrer" aria-label="Código-fonte no GitHub (abre em nova aba)">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg>
+<span>Código-fonte no GitHub <span aria-hidden="true">↗</span></span></a>
+<a href="#conteudo">Voltar ao topo ↑</a>
+</div>
+</footer>
 </body>
 </html>

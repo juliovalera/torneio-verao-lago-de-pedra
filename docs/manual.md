@@ -1,6 +1,6 @@
 # Manual de operação e desenvolvimento
 
-Versão 1.0.17 · [Visão geral](../README.md) · [Conferência do sorteio](sorteio.md) · [Instalação pelo navegador](publicacao.md)
+Versão 1.0.18 · [Visão geral](../README.md) · [Conferência do sorteio](sorteio.md) · [Instalação pelo navegador](publicacao.md)
 
 A página inicial apresenta o escudo, o prazo de confirmação e um resumo do regulamento com seções expansíveis. O menu usa links internos e funciona sem JavaScript. O painel gerencia competições e inscrições. O assistente local funciona sem chave. A integração OpenAI é opcional. A rota /escudo.png dentro da base serve o arquivo original logo/escudo2.png. Preserve esse recurso na publicação.
 

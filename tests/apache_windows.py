@@ -269,7 +269,7 @@ DocumentRoot "{www.as_posix()}"
             print('OK central com pendencia anterior')
             for name,path in [('inicio',''),('login','login'),('painel','admin'),('relatorio','admin?evento=1&relatorio=participantes')]:
                 html=request_page(path,200,cookie=session if name in ('painel','relatorio') else '')[1]
-                assert b'index.php?recurso=letras' in html and b'data-font="up"' in html and 'Versão 1.0.17'.encode() in html
+                assert b'index.php?recurso=letras' in html and b'data-font="up"' in html and 'Versão 1.0.18'.encode() in html
                 if browser_test:
                     (www/(name+'.html')).write_bytes(html.replace(b'</head>',b'<script src="/voz-test.js"></script></head>'))
             res,ics=request_page('?calendario=1',200)

@@ -15,6 +15,8 @@
 
 ---
 
+No site, o link **Código-fonte no GitHub** fica no rodapé. Abaixo dos grupos publicados pela urna desta edição, **Como foi feito o sorteio?** abre o guia para os participantes.
+
 ## Como o meu grupo foi formado?
 
 A organização distribuiu os 20 botonistas em **cinco potes de quatro**. Em cada pote, o sistema sorteia a ordem dos quatro nomes. O primeiro vai para o Grupo 01, o segundo para o 02, o terceiro para o 03 e o último para o 04. A sequência recomeça no pote seguinte.
@@ -101,7 +103,7 @@ A página pública oferece ajuste de letras, alto contraste, comandos de voz com
 | [Manual de operação](docs/manual.md) | Painel, inscrições, sorteio, jogos, acessibilidade e ambiente local |
 | [Instalação e atualização](docs/publicacao.md) | Hospedagem compartilhada, cPanel e armazenamento privado |
 | [Homologação local](docs/homologacao.md) | Cenários simulados e registro dos testes |
-| [Histórico de versões](CHANGELOG.md) | Evolução do programa até a versão 1.0.17 |
+| [Histórico de versões](CHANGELOG.md) | Evolução do programa até a versão 1.0.18 |
 
 <details>
 <summary><strong>Para desenvolvedores · estrutura e testes</strong></summary>

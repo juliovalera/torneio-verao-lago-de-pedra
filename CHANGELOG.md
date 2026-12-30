@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.0.18 — 30/12/2026
+
+- Link para o código-fonte no GitHub no rodapé do site, login e painel. Atalho para o guia do sorteio junto aos grupos publicados pela urna da primeira edição.
+- Os links abrem em nova aba e funcionam sem JavaScript. Nenhuma mudança no banco, nos potes ou nos resultados.
+
 ## 1.0.17 — 30/12/2026
 
 - Recuperação de ensaios completos no histórico da competição e reconstrução manual por pote. Conferência das vinte posições com a referência do torneio quando os apelidos correspondem.

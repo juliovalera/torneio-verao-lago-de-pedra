@@ -29,8 +29,13 @@ frame.onload = () => {
     const menu=doc.querySelector('#access-panel');
     const contrast=doc.querySelector('.contrast-switch');
     const style=el=>frame.contentWindow.getComputedStyle(el);
-    check(doc.querySelector('.version').textContent==='Sistema de Gestão de Torneios · Versão 1.0.17','versao');
+    check(doc.querySelector('.version').textContent==='Sistema de Gestão de Torneios · Versão 1.0.18','versao');
     check(style(doc.querySelector('.version')).display==='block','linha separada');
+    if (page < 3) {
+        const link=doc.querySelector('footer .fonte-publica');
+        check(link?.href==='https://github.com/juliovalera/torneio-verao-lago-de-pedra' && link.target==='_blank' && link.relList.contains('noreferrer') && link.relList.contains('noopener'),'link GitHub');
+        check(link?.getBoundingClientRect().height>=44,'toque GitHub');
+    }
     check(menu.hidden && !doc.querySelector('header .letters'),'menu recolhido');
     check(contrast.getAttribute('aria-pressed')===String(page>0),'persistencia do contraste');
     toggle.click();

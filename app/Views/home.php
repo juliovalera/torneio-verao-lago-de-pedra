@@ -35,6 +35,10 @@ Adicionar ao calendário</a>
 <section class="draw" id="grupos">
 <p class="tag">Sorteio oficial</p><h2>Grupos</h2>
 <?php $groups=$published; require __DIR__.'/grupos.php' ?>
+<?php if ($event['id']===1 && $viceAoVivo): ?>
+<a class="fonte-publica" href="<?= REPOSITORIO_PUBLICO ?>/blob/v1.0.17/docs/sorteio.md" target="_blank" rel="noopener noreferrer" aria-label="Como foi feito o sorteio? Guia no GitHub (abre em nova aba)">
+<span>Como foi feito o sorteio? <span aria-hidden="true">↗</span></span></a>
+<?php endif ?>
 </section>
 <?php endif ?>
 <?php if ($agenda) require __DIR__.'/jogos.php' ?>

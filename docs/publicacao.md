@@ -2,9 +2,9 @@
 
 Destino: https://projetos.tec.br/projetos/lagodepedra/
 
-## Atualização das versões 1.0.3 a 1.0.16 para 1.0.17
+## Atualização das versões 1.0.3 a 1.0.17 para 1.0.18
 
-Preserve uma cópia dos arquivos atuais e um backup íntegro do banco fora da raiz pública. Extraia lagodepedra-v1.0.17.zip na pasta projetos.tec.br/projetos/lagodepedra, substituindo os arquivos do sistema. Remova o ZIP do servidor. Mantenha lagodepedra-private intacta. Não execute o instalador. Não há migração de banco nesta versão.
+Preserve uma cópia dos arquivos atuais e um backup íntegro do banco fora da raiz pública. Extraia lagodepedra-v1.0.18.zip na pasta projetos.tec.br/projetos/lagodepedra, substituindo os arquivos do sistema. Remova o ZIP do servidor. Mantenha lagodepedra-private intacta. Não execute o instalador. Não há migração de banco nesta versão.
 
 Abra [o login](https://projetos.tec.br/projetos/lagodepedra/login) e recarregue com Ctrl+F5. Confira a aparência, o escudo e o acesso com o administrador existente. Na seção Inscrições, abra Editar e confira se os dados aparecem preenchidos. Feche o formulário sem salvar para manter os dados originais. Os recursos usam index.php?recurso=estilo, escudo, letras, voz, relogio, contador, hora, urna ou relatorio. Os formulários POST usam index.php?acao= com destinos fixos e a validação de sessão original.
 
@@ -18,7 +18,7 @@ Em **Contagem regressiva e calendário**, confira o início da competição. Em 
 
 Na Central de notificações, abra **Verificar duplicidades** e revise as coincidências antigas. A atualização não cancela inscrições. O aviso de revisão por e-mail, se ativo, também inclui pares a conferir.
 
-Confira “Sistema de Gestão de Torneios · Versão 1.0.17” em uma linha própria no rodapé. Abra o botão dourado de acessibilidade, ative Alto contraste, clique em A+ e abra outra tela para verificar a preferência. Clique na porcentagem para restaurar 100%. Antes de gerar um pacote, ajuste APP_VERSION em config/app.php e registre a versão no CHANGELOG.md. O empacotador verifica a correspondência.
+Confira “Sistema de Gestão de Torneios · Versão 1.0.18” em uma linha própria no rodapé. Abra o botão dourado de acessibilidade, ative Alto contraste, clique em A+ e abra outra tela para verificar a preferência. Clique na porcentagem para restaurar 100%. Antes de gerar um pacote, ajuste APP_VERSION em config/app.php e registre a versão no CHANGELOG.md. O empacotador verifica a correspondência.
 
 ### Notificações da organização
 
@@ -53,9 +53,9 @@ Para uma restauração intencional, interrompa a operação do torneio e confira
 
 Em HTTPS, abra o botão dourado e selecione Comando por voz. Permita o microfone e diga “Aumentar a letra”. Repita com “Ler o regulamento” na página inicial. Confira se Parar leitura interrompe o áudio. Em caso de bloqueio, confira a permissão do site no navegador e a disponibilidade do serviço de voz. Os controles manuais permanecem disponíveis. Para testar no painel sem gravar um resultado, use “Mostrar inscrições pendentes”. Não envie credenciais nem dados pessoais ao microfone.
 
-## Instalação no cPanel sem terminal · 1.0.17
+## Instalação no cPanel sem terminal · 1.0.18
 
-Pacote local `lagodepedra-v1.0.17.zip`. Use o instalador somente para uma instalação nova, inclusive se você já extraiu uma versão anterior mas não criou o banco.
+Pacote local `lagodepedra-v1.0.18.zip`. Use o instalador somente para uma instalação nova, inclusive se você já extraiu uma versão anterior mas não criou o banco.
 
 1. No Gerenciador de Arquivos, abra projetos.tec.br/projetos/lagodepedra a partir da pasta inicial da conta. Em instalações sob public_html, mantenha o caminho original. Confira se o index.php e o .htaccess da versão anterior estão aí. Ative a exibição de arquivos ocultos para ver .htaccess. Preserve uma cópia dos arquivos atuais.
 2. Extraia o pacote diretamente nessa mesma pasta, substituindo os arquivos do sistema. Confira se .htaccess está presente. Não exclua pastas de dados nem remova proteções. Remova os ZIPs do diretório público após a extração.
@@ -65,11 +65,11 @@ Pacote local `lagodepedra-v1.0.17.zip`. Use o instalador somente para uma instal
 
 Esse procedimento não define senha padrão e não requer configurar a OpenAI. O modo automático depende de PHP 8.1 ou superior com PDO SQLite, de uma das duas estruturas indicadas acima, de HTTPS e da permissão do PHP para gravar fora da raiz pública. Se o provedor restringir o acesso, solicite acesso à pasta privada. Nunca mova o banco para uma pasta pública.
 
-Um LAGO_DATA explícito desativa o instalador web e mantém a configuração anterior. Com banco existente ou instalado.lock presente, não há reinstalação pelo navegador. Não apague esses arquivos para forçar uma instalação. O pacote 1.0.17 não altera o esquema do banco em relação a 1.0.0.
+Um LAGO_DATA explícito desativa o instalador web e mantém a configuração anterior. Com banco existente ou instalado.lock presente, não há reinstalação pelo navegador. Não apague esses arquivos para forçar uma instalação. O pacote 1.0.18 não altera o esquema do banco em relação a 1.0.0.
 
 ### Diagnóstico de envio do cadastro
 
-Depois de extrair a versão 1.0.17, feche o formulário antigo e abra /instalar novamente. Confira a versão na página. O instalador usa uma nova sessão e envia o formulário para index.php?acao=instalar dentro da base do projeto. Preserve o código já existente.
+Depois de extrair a versão 1.0.18, feche o formulário antigo e abra /instalar novamente. Confira a versão na página. O instalador usa uma nova sessão e envia o formulário para index.php?acao=instalar dentro da base do projeto. Preserve o código já existente.
 
 Se o envio falhar, consulte lagodepedra-private/diagnostico-instalacao.log. O arquivo registra horários de São Paulo, método, evento e status interno enquanto a instalação está pendente, até aproximadamente 32 KiB. O evento rota_desconhecida indica uma rota não reconhecida pelo PHP. sessao_invalida indica que a sessão ou o token de formulário não conferiu. validacao_recusada indica rejeição dos dados. Se não aparecer uma linha no horário do envio, consulte os erros da hospedagem e peça ao suporte para conferir o POST nesse horário. Não compartilhe os valores do formulário, cookies ou arquivo de código.
 

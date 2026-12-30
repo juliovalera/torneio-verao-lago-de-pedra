@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 date_default_timezone_set('America/Sao_Paulo');
 umask(0077);
-const APP_VERSION = '1.0.17';
+const APP_VERSION = '1.0.18';
+const REPOSITORIO_PUBLICO = 'https://github.com/juliovalera/torneio-verao-lago-de-pedra';
 define('LOCAL', in_array(getenv('LAGO_ENV'), ['local','test'], true));
 $basePath = getenv('LAGO_BASE') === false ? '/projetos/lagodepedra' : getenv('LAGO_BASE');
 if (!preg_match('~^(?:/[a-zA-Z0-9_-]+)*$~D', $basePath)) {
